@@ -18,7 +18,9 @@ export type Project = {
   madeFor: string
   appsUsed: string[]
   deliverables: string[]
-  caseStudy: ProjectCaseStudy
+  caseStudy?: ProjectCaseStudy
+  format?: 'landscape' | 'vertical'
+  isSnippet?: boolean
   media: {
     src: string
     alt: string
@@ -91,6 +93,24 @@ export const projects: Project[] = [
       ]
     },
     media: { src: 'https://i.ytimg.com/vi/jD5L_jbf3To/hqdefault.jpg', alt: 'Client montage frame' }
+  },
+
+  {
+    id: 'client-shortform-excerpt',
+    title: 'CLIENT SHORT-FORM EXCERPT',
+    desc: 'A selected short-form excerpt from a client project. Included as a sample of client work; the complete video is not represented here.',
+    youtubeId: 'dRpdkEgEcWM',
+    link: 'https://youtube.com/shorts/dRpdkEgEcWM',
+    badge: 'CLIENT WORK • EXCERPT',
+    category: 'Short-form video',
+    format: 'vertical',
+    isSnippet: true,
+    tags: ['SHORT-FORM', 'CLIENT WORK', 'VERTICAL EDIT'],
+    metaLine: 'CLIENT WORK • SHORT-FORM EXCERPT • VERTICAL',
+    madeFor: 'Client project (short-form excerpt)',
+    appsUsed: [],
+    deliverables: ['Short-form video excerpt'],
+    media: { src: 'https://i.ytimg.com/vi/dRpdkEgEcWM/hqdefault.jpg', alt: 'Frame from client short-form video excerpt' }
   },
 
   {
