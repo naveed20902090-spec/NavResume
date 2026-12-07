@@ -15,7 +15,7 @@
           <div class="k dim2 headKicker">SELECTED EDITS • CASE-STUDY ENERGY</div>
           <div class="k title h1">Work</div>
           <div class="k dim">{{ shown.length }} {{ mode==='best' ? 'featured' : 'total' }} projects</div>
-          <ScrambledText class="k dim lead" text="A tighter view of montage work, architectural films, and retention-focused edits built to feel premium before a client even presses play." :radius="40" :duration="1" :speed="1" scramble-chars="xX" />
+          <ScrambledText class="k dim lead" text="A focused selection of client edits, short-form excerpts, montage work, and architectural films." :radius="40" :duration="1" :speed="1" scramble-chars="xX" />
         </div>
 
         <div class="toggle" data-reveal>
