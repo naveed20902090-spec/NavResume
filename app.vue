@@ -1,5 +1,5 @@
 <template>
-  <div class="liquidEtherRoot" aria-hidden="true">
+  <div v-if="renderLiquidEther" class="liquidEtherRoot" aria-hidden="true">
     <LiquidEtherBackground
       :colors="liquidEtherColors"
       :mouse-force="liquidEtherMouseForce"
@@ -41,6 +41,28 @@ const liquidEtherMouseForce = computed(() => theme.value === 'dark' ? 14 : 10)
 const liquidEtherCursorSize = computed(() => theme.value === 'dark' ? 68 : 55)
 const liquidEtherAutoSpeed = computed(() => theme.value === 'dark' ? 0.14 : 0.1)
 const liquidEtherAutoIntensity = computed(() => theme.value === 'dark' ? 2.65 : 2.1)
+
+const renderLiquidEther = ref(false)
+let liquidCapabilityQuery: MediaQueryList | null = null
+
+function updateLiquidCapability(){
+  if (!process.client || !liquidCapabilityQuery) return
+  const cores = navigator.hardwareConcurrency || 4
+  const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory
+  const enoughMemory = memory === undefined || memory >= 4
+  renderLiquidEther.value = liquidCapabilityQuery.matches && cores >= 4 && enoughMemory
+}
+
+onMounted(() => {
+  if (!process.client) return
+  liquidCapabilityQuery = window.matchMedia('(min-width: 769px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)')
+  updateLiquidCapability()
+  liquidCapabilityQuery.addEventListener('change', updateLiquidCapability)
+})
+
+onBeforeUnmount(() => {
+  liquidCapabilityQuery?.removeEventListener('change', updateLiquidCapability)
+})
 
 const layer = ref<HTMLElement | null>(null)
 const { playWhoosh } = useSfx()

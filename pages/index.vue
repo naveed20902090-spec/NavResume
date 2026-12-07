@@ -1,5 +1,16 @@
 <template>
   <main class="frame homeFrame">
+    <FooterNav
+      placement="top"
+      :current="idx"
+      :total="projects.length"
+      :year="year"
+      :showBack="false"
+      @back="navigateTo('/about')"
+      @listing="toggleListing"
+      @jump="jump"
+    />
+
     <HeaderNav
       @home="navigateTo('/')"
       @work="navigateTo('/work')"
@@ -83,7 +94,7 @@
                 v-for="(p, i) in listingProjects"
                 :key="p.id"
                 class="row"
-                @click="selectProjectFromList(i, p.id)"
+                @click="selectProjectFromList(p.id)"
               >
                 <span class="k">{{ p.title }}</span>
                 <span class="k dim2">{{ p.badge }}</span>
@@ -147,13 +158,16 @@ function toggleListing(){
 }
 
 const listingProjects = computed(() => {
-  const best = [...projects]
+  const featured = [...projects]
     .filter(p => typeof p.featuredRank === 'number')
     .sort((a, b) => (a.featuredRank! - b.featuredRank!))
-  return listingMode.value === 'best' ? best : projects
+  if (listingMode.value === 'best') return featured
+
+  const remaining = projects.filter(p => typeof p.featuredRank !== 'number')
+  return [...featured, ...remaining]
 })
 
-function selectProjectFromList(i: number, id: string){
+function selectProjectFromList(id: string){
   restoreFocus.value = false
   const fullIndex = projects.findIndex(p => p.id === id)
   if (fullIndex >= 0) jump(fullIndex)
@@ -471,11 +485,14 @@ function leaveListing(el: Element, done: () => void){
 
 .listingInner {
   width: min(720px, 92vw);
+  max-height: calc(100svh - 32px);
   border: 1px solid var(--line);
   background: var(--bg);
   padding: 22px;
   position: relative;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .listingInner::before {
@@ -496,13 +513,18 @@ function leaveListing(el: Element, done: () => void){
 }
 
 .row {
+  min-width: 0;
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
+  gap: 6px 14px;
   padding: 10px 12px;
   border: 1px solid var(--line);
   transition: border-color .18s ease, opacity .18s ease;
 }
+.row > span{ min-width:0; overflow-wrap:break-word; }
+.row > span:last-child{ margin-left:auto; text-align:right; }
 
 .row:hover {
   border-color: color-mix(in srgb, var(--fg) 24%, var(--bg));
@@ -524,6 +546,12 @@ function leaveListing(el: Element, done: () => void){
   .row {
     transition: none;
   }
+}
+
+@media (max-width: 600px) {
+  .listingInner{ width: calc(100vw - 24px); padding: 16px; }
+  .row{ flex-direction:column; align-items:flex-start; }
+  .row > span:last-child{ margin-left:0; text-align:left; }
 }
 
 @media (max-width: 768px) {

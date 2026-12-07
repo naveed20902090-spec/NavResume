@@ -7,8 +7,7 @@
           v-else
           :ref="el => setCharRef(el, index)"
           class="char"
-          :data-content="sourceChars[index] === ' ' ? '\u00A0' : sourceChars[index]"
-        >{{ char === ' ' ? '\u00A0' : char }}</span>
+        >{{ char }}</span>
       </template>
     </p>
   </div>
@@ -135,10 +134,11 @@ onBeforeUnmount(() => {
 .scrambledTextLine {
   margin: 0;
   white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
 .char {
-  display: inline-block;
-  will-change: contents;
+  display: inline;
 }
 </style>

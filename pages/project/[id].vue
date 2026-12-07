@@ -1,5 +1,16 @@
 <template>
   <main class="frame">
+    <FooterNav
+      placement="top"
+      :current="currentIndex"
+      :total="total"
+      :year="String(new Date().getFullYear())"
+      :showBack="true"
+      @back="navigateTo('/')"
+      @listing="navigateTo('/')"
+      @jump="jumpTo"
+    />
+
     <HeaderNav
       @home="navigateTo('/')"
       @work="navigateTo('/work')"
@@ -29,7 +40,21 @@
         <button class="switch right" @click="goNext" :aria-label="'Next project'">( › )</button>
 
         <div class="ratio" :class="{ portrait: project.format === 'vertical' }">
-          <div ref="playerEl" class="iframe" aria-label="YouTube player"></div>
+          <div v-if="playerRequested" class="playerMount">
+            <div ref="playerEl" class="iframe" :class="{ active: playerReady }" aria-label="YouTube player"></div>
+          </div>
+
+          <div v-if="!playerReady" class="videoPoster">
+            <img :src="project.media.src" :alt="project.media.alt" loading="lazy" decoding="async" fetchpriority="low" />
+            <div class="posterShade" aria-hidden="true"></div>
+            <div class="posterAction">
+              <button class="loadVideo" type="button" :disabled="playerLoading" @click="mountPlayer">
+                {{ playerLoading ? '( LOADING PLAYER )' : playerError ? '( RETRY VIDEO )' : '( LOAD VIDEO )' }}
+              </button>
+              <p v-if="playerError" class="playerHint error" role="alert">Could not load the video. Check your connection and try again.</p>
+              <p v-else class="playerHint">The video player loads only when selected</p>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -119,7 +144,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch, nextTick } from 'vue'
+import { computed, onBeforeUnmount, ref, watch, nextTick } from 'vue'
 import { projects } from '~/composables/useProjects'
 import { useAudio } from '~/composables/useAudio'
 
@@ -194,6 +219,10 @@ function goNext(){
 
 // YouTube embed with play-state detection (to auto-mute BGM while video plays)
 const playerEl = ref<HTMLElement | null>(null)
+const playerRequested = ref(false)
+const playerReady = ref(false)
+const playerLoading = ref(false)
+const playerError = ref(false)
 let ytPlayer: any = null
 let ytLoadPromise: Promise<void> | null = null
 let autoMuted = false
@@ -205,16 +234,21 @@ function loadYouTubeAPI(): Promise<void> {
   if (w.YT && w.YT.Player) return Promise.resolve()
   if (ytLoadPromise) return ytLoadPromise
 
-  ytLoadPromise = new Promise((resolve) => {
+  ytLoadPromise = new Promise((resolve, reject) => {
     const prev = w.onYouTubeIframeAPIReady
+    const script = document.createElement('script')
     w.onYouTubeIframeAPIReady = () => {
-      try{ prev?.() } catch {}
+      try { prev?.() } catch {}
       resolve()
     }
-    const s = document.createElement('script')
-    s.src = 'https://www.youtube.com/iframe_api'
-    s.async = true
-    document.head.appendChild(s)
+    script.src = 'https://www.youtube.com/iframe_api'
+    script.async = true
+    script.onerror = () => {
+      w.onYouTubeIframeAPIReady = prev
+      ytLoadPromise = null
+      reject(new Error('YouTube player API failed to load'))
+    }
+    document.head.appendChild(script)
   })
   return ytLoadPromise
 }
@@ -244,36 +278,57 @@ function onVideoState(state: number){
 }
 
 async function mountPlayer(){
-  if (!process.client) return
-  await nextTick()
-  if (!playerEl.value) return
+  if (!process.client || playerLoading.value || playerReady.value) return
 
-  destroyPlayer()
-  await loadYouTubeAPI()
+  playerError.value = false
+  playerLoading.value = true
+  playerRequested.value = true
 
-  const w = window as any
-  if (!w.YT || !w.YT.Player) return
+  try {
+    await nextTick()
+    await loadYouTubeAPI()
 
-  ytPlayer = new w.YT.Player(playerEl.value, {
-    host: 'https://www.youtube-nocookie.com',
-    videoId: project.value.youtubeId,
-    playerVars: {
-      rel: 0,
-      modestbranding: 1,
-      playsinline: 1,
-    },
-    events: {
-      onStateChange: (e: any) => onVideoState(e.data),
-    },
-  })
+    const w = window as any
+    if (!playerEl.value || !w.YT || !w.YT.Player) throw new Error('YouTube player is unavailable')
+
+    ytPlayer = new w.YT.Player(playerEl.value, {
+      host: 'https://www.youtube-nocookie.com',
+      videoId: project.value.youtubeId,
+      playerVars: {
+        rel: 0,
+        playsinline: 1,
+        origin: window.location.origin,
+      },
+      events: {
+        onReady: () => {
+          playerReady.value = true
+          playerLoading.value = false
+        },
+        onStateChange: (e: any) => onVideoState(e.data),
+        onError: () => {
+          destroyPlayer()
+          playerRequested.value = false
+          playerReady.value = false
+          playerLoading.value = false
+          playerError.value = true
+        },
+      },
+    })
+  } catch {
+    destroyPlayer()
+    playerRequested.value = false
+    playerReady.value = false
+    playerLoading.value = false
+    playerError.value = true
+  }
 }
 
-onMounted(() => {
-  mountPlayer()
-})
-
 watch(() => project.value.youtubeId, () => {
-  mountPlayer()
+  destroyPlayer()
+  playerRequested.value = false
+  playerReady.value = false
+  playerLoading.value = false
+  playerError.value = false
 })
 
 onBeforeUnmount(() => {
@@ -358,13 +413,75 @@ function jumpTo(i:number){
   aspect-ratio:9/16;
   margin-inline:auto;
 }
+.playerMount{
+  position:absolute;
+  inset:0;
+  z-index:2;
+}
 .iframe{
   position:absolute;
   inset:0;
   width:100%;
   height:100%;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .18s ease;
 }
-
+.iframe.active{
+  opacity:1;
+  pointer-events:auto;
+}
+.videoPoster{
+  position:absolute;
+  inset:0;
+  z-index:3;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  background:var(--bg);
+}
+.videoPoster img{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  opacity:.72;
+  filter:grayscale(.55) brightness(.72);
+}
+.posterShade{
+  position:absolute;
+  inset:0;
+  background:linear-gradient(180deg,rgba(0,0,0,.08),rgba(0,0,0,.54));
+}
+.posterAction{
+  position:relative;
+  z-index:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:10px;
+  max-width:90%;
+  padding:16px;
+  text-align:center;
+}
+.loadVideo{
+  border:1px solid rgba(255,255,255,.42);
+  background:rgba(0,0,0,.72);
+  color:#fff;
+  padding:12px 16px;
+  cursor:pointer;
+}
+.loadVideo:disabled{ opacity:.65; cursor:wait; }
+.playerHint{
+  margin:0;
+  color:rgba(255,255,255,.78);
+  font-size:calc(var(--fs) * .76);
+  line-height:1.5;
+  letter-spacing:.05em;
+  text-transform:uppercase;
+}
+.playerHint.error{ color:#fff; }
 .ratio :deep(iframe){
   position:absolute;
   inset:0;
@@ -391,6 +508,8 @@ function jumpTo(i:number){
 @media (max-width: 860px){
   .topBar{ flex-direction: column; align-items:flex-start; }
   .switch{ display:none; }
+  .player{ padding:8px; }
+  .ratio.portrait{ width:min(100%, 340px); }
 }
 
 .plaqueRow{

@@ -1,5 +1,16 @@
 <template>
   <main class="frame">
+    <FooterNav
+      placement="top"
+      :current="0"
+      :total="total"
+      :year="String(new Date().getFullYear())"
+      :showBack="true"
+      @back="navigateTo('/')"
+      @listing="navigateTo('/')"
+      @jump="() => {}"
+    />
+
     <HeaderNav
       @home="navigateTo('/')"
       @work="navigateTo('/work')"

@@ -1,5 +1,16 @@
 <template>
   <main class="frame">
+    <FooterNav
+      placement="top"
+      :current="0"
+      :total="projects.length"
+      :year="String(new Date().getFullYear())"
+      :showBack="true"
+      @back="navigateTo('/')"
+      @listing="navigateTo('/work')"
+      @jump="() => {}"
+    />
+
     <HeaderNav
       @home="navigateTo('/')"
       @work="navigateTo('/work')"
@@ -141,7 +152,7 @@ function offSpot(e: MouseEvent){
 .tbtn:hover{ opacity: 1; }
 
 .grid{ margin-top: 22px; display:grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.card{ border: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 74%, transparent); overflow:hidden; transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease; }
+.card{ min-width:0; border: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 74%, transparent); overflow:hidden; transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease; }
 .card:hover{ transform: translateY(-4px); border-color: color-mix(in srgb, var(--fg) 18%, var(--bg)); }
 /* Keep an incomplete final row centered without changing individual card dimensions. */
 .card:nth-last-child(2):nth-child(3n + 1){ grid-column-start: 2; }
@@ -155,12 +166,14 @@ function offSpot(e: MouseEvent){
 .best{ position:absolute; top: 10px; left: 10px; padding: 6px 10px; border: 1px solid var(--strokeHi); background: var(--bg); font-size: 11px; }
 .open{ position:absolute; right: 10px; bottom: 10px; padding: 6px 10px; border: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 78%, transparent); backdrop-filter: blur(6px); }
 
-.content{ padding: 16px; display:flex; flex-direction:column; gap: 10px; }
-.top{ display:flex; justify-content:space-between; gap: 12px; align-items:baseline; }
-.p{ margin: 0; font-size: calc(var(--fs) * 1.02); letter-spacing: 0.01em; text-transform: none; line-height: 1.65; color: color-mix(in srgb, var(--fg) 78%, transparent); }
-.meta{ margin-top: 2px; display:flex; flex-direction:column; gap: 10px; }
-.tags{ display:flex; flex-wrap:wrap; gap: 10px; justify-content:flex-end; }
-.tag{ border: 1px solid var(--line); padding: 6px 8px; }
+.content{ min-width:0; padding: 16px; display:flex; flex-direction:column; gap: 10px; }
+.top{ min-width:0; display:flex; justify-content:space-between; gap: 12px; align-items:flex-start; }
+.top > *{ min-width:0; overflow-wrap:break-word; }
+.p{ min-width:0; margin: 0; font-size: calc(var(--fs) * 1.02); letter-spacing: 0.01em; text-transform: none; line-height: 1.65; color: color-mix(in srgb, var(--fg) 78%, transparent); overflow-wrap:break-word; }
+.meta{ min-width:0; margin-top: 2px; display:flex; flex-direction:column; gap: 10px; }
+.meta > .k{ overflow-wrap:break-word; }
+.tags{ display:flex; flex-wrap:wrap; gap: 10px; justify-content:flex-start; }
+.tag{ min-width:0; max-width:100%; border: 1px solid var(--line); padding: 6px 8px; overflow-wrap:break-word; }
 
 .cta{ margin-top: 46px; padding: 56px var(--padX); border: 1px solid var(--strokeLo); text-align:center; background: color-mix(in srgb, var(--bg) 74%, transparent); }
 .ctaRow{ margin-top: 18px; display:flex; justify-content:center; flex-wrap:wrap; gap: 12px; }
@@ -168,8 +181,22 @@ function offSpot(e: MouseEvent){
 .ctaRow a.ctaBtn{ border-color: var(--strokeHi); }
 
 @media (max-width: 1024px){
-  .grid{ grid-template-columns: 1fr; }
+  .grid{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .top{ flex-direction:column; align-items:flex-start; }
   .tags{ justify-content:flex-start; }
+  .card:last-child:nth-child(odd){
+    grid-column: 1 / -1;
+    justify-self:center;
+    width:min(100%, calc((100% - 14px) / 2));
+  }
+}
+
+@media (max-width: 640px){
+  .body{ padding-top:4vh; padding-bottom:4vh; }
+  .grid{ grid-template-columns:minmax(0, 1fr); gap:12px; }
+  .card:last-child:nth-child(odd){ grid-column:auto; justify-self:stretch; width:100%; }
+  .content{ padding:14px; }
+  .top{ gap:6px; }
+  .tags{ gap:8px; }
 }
 </style>

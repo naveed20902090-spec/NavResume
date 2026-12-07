@@ -1,5 +1,5 @@
 <template>
-  <footer class="ftr" data-reveal>
+  <footer class="ftr" :class="{ ftrTop: placement === 'top' }" data-reveal>
     <div class="left">
       <button class="k link" @click="toggleTheme">( • {{ themeLabel }} )</button>
       <button class="k link" @click="toggleSound">
@@ -37,9 +37,10 @@
 import { useTheme } from '~/composables/useTheme'
 import { useAudio } from '~/composables/useAudio'
 
-const props = withDefaults(defineProps<{ current:number; total:number; year?: string; showBack?: boolean }>(), {
+const props = withDefaults(defineProps<{ current:number; total:number; year?: string; showBack?: boolean; placement?: 'top'|'bottom' }>(), {
   year: '2025',
-  showBack: false
+  showBack: false,
+  placement: 'bottom'
 })
 
 defineEmits<{ (e:'back'):void; (e:'listing'):void; (e:'jump', i:number):void }>()
@@ -60,7 +61,14 @@ const themeLabel = computed(() => theme.value === 'dark' ? 'LIGHT' : 'DARK')
   padding-bottom: 8px;
   z-index:5;
 }
-.left{ justify-self:start; display:flex; gap: 14px; flex-wrap:wrap; }
+.ftrTop{
+  align-items:center;
+  padding-top: 8px;
+  padding-bottom: 14px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid color-mix(in srgb, var(--fg) 10%, transparent);
+}
+.left{ justify-self:start; display:flex; gap: 14px; flex-wrap:wrap; min-width:0; }
 .mid{
   justify-self:center;
   display:flex;
@@ -181,6 +189,9 @@ const themeLabel = computed(() => theme.value === 'dark' ? 'LIGHT' : 'DARK')
 
 @media (max-width: 768px){
   .ftr{ grid-template-columns: 1fr; row-gap: 10px; }
+  .ftrTop{ row-gap: 8px; padding-top: 4px; padding-bottom: 10px; margin-bottom: 8px; }
+  .left{ gap: 10px 14px; }
+  .vol{ max-width:100%; }
   .right{ justify-self:start; gap: 14px; }
   .mid{ justify-self:start; }
   .nums{ gap: 10px; flex-wrap:wrap; }

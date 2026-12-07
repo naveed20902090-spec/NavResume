@@ -35,7 +35,7 @@ export type Project = {
 export const projects: Project[] = [
   {
     id: 'showreel',
-    featuredRank: 2,
+    featuredRank: 3,
     title: 'SHOWREEL',
     desc: 'A curated gaming montage reel — story-led pacing, music sync, and layered sound design built for replay value.',
     youtubeId: '6k_Esgfw57k',
@@ -97,6 +97,7 @@ export const projects: Project[] = [
 
   {
     id: 'client-shortform-excerpt',
+    featuredRank: 2,
     title: 'CLIENT SHORT-FORM EXCERPT',
     desc: 'A selected short-form excerpt from a client project. Included as a sample of client work; the complete video is not represented here.',
     youtubeId: 'dRpdkEgEcWM',
@@ -115,7 +116,7 @@ export const projects: Project[] = [
 
   {
     id: 'cascade',
-    featuredRank: 3,
+    featuredRank: 4,
     title: 'DESIGN PROJECT: CASCADE (ROYAL JOHOR MUSEUM)',
     desc: 'Architectural showcase for the Royal Johor Museum — cinematic reveals, controlled pacing, and music-synced sound design that elevates the space.',
     youtubeId: 'D6hvPAyYvgo',
