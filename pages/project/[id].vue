@@ -28,7 +28,7 @@
         <button class="switch left" @click="goPrev" :aria-label="'Previous project'">( ‹ )</button>
         <button class="switch right" @click="goNext" :aria-label="'Next project'">( › )</button>
 
-        <div class="ratio">
+        <div class="ratio" :class="{ portrait: project.format === 'vertical' }">
           <div ref="playerEl" class="iframe" aria-label="YouTube player"></div>
         </div>
       </div>
@@ -40,9 +40,10 @@
         </div>
         <div class="plaque">
           <div class="k">APPS USED</div>
-          <ul class="ul">
+          <ul v-if="project.appsUsed.length" class="ul">
             <li v-for="a in project.appsUsed" :key="a" class="p li">{{ a }}</li>
           </ul>
+          <p v-else class="p">Not specified for this excerpt.</p>
         </div>
         <div class="plaque">
           <div class="k">DELIVERABLES</div>
@@ -52,7 +53,7 @@
         </div>
       </div>
 
-      <div class="sell" data-reveal>
+      <div v-if="!project.isSnippet" class="sell" data-reveal>
         <div class="panel">
           <div class="k">WHAT YOU GET</div>
           <ul class="ul">
@@ -67,7 +68,7 @@
         </div>
       </div>
 
-      <div class="case" data-reveal>
+      <div v-if="project.caseStudy" class="case" data-reveal>
         <div class="panel">
           <div class="k">GOAL</div>
           <p class="p">{{ project.caseStudy.goal }}</p>
@@ -88,6 +89,11 @@
             <li v-for="x in project.caseStudy.improved" :key="x" class="p li">{{ x }}</li>
           </ul>
         </div>
+      </div>
+
+      <div v-if="project.isSnippet" class="panel snippetNote" data-reveal>
+        <div class="k">SNIPPET NOTE</div>
+        <p class="p">This portfolio entry is a short-form excerpt from a client project. It is not the full-length video.</p>
       </div>
 
       <div class="tags" data-reveal>
@@ -161,6 +167,9 @@ const timeline = computed(() => {
 })
 
 const projectFacts = computed(() => {
+  if (project.value.isSnippet) {
+    return [project.value.madeFor.toUpperCase(), 'SHORT-FORM EXCERPT', 'VERTICAL VIDEO']
+  }
   const tone = isArchitecture.value ? 'CINEMATIC SPACE STORYTELLING' : isGaming.value ? 'HIGH-RETENTION MONTAGE PACING' : 'STRUCTURE + POLISH'
   return [project.value.madeFor.toUpperCase(), `${project.value.appsUsed.length} TOOL STACK`, tone]
 })
@@ -343,6 +352,11 @@ function jumpTo(i:number){
   width:100%;
   aspect-ratio: 16/9;
   overflow:hidden;
+}
+.ratio.portrait{
+  width:min(100%, 420px);
+  aspect-ratio:9/16;
+  margin-inline:auto;
 }
 .iframe{
   position:absolute;
