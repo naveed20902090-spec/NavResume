@@ -143,12 +143,14 @@ function offSpot(e: MouseEvent){
 .grid{ margin-top: 22px; display:grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .card{ border: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 74%, transparent); overflow:hidden; transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease; }
 .card:hover{ transform: translateY(-4px); border-color: color-mix(in srgb, var(--fg) 18%, var(--bg)); }
-.card.featured{ grid-column: span 2; }
+/* Keep an incomplete final row centered without changing individual card dimensions. */
+.card:nth-last-child(2):nth-child(3n + 1){ grid-column-start: 2; }
+.card:last-child:nth-child(3n + 1){ grid-column-start: 2; }
 .card.premium{ box-shadow: 0 0 0 1px color-mix(in srgb, var(--fg) 4%, transparent) inset, 0 16px 48px color-mix(in srgb, var(--fg) 4%, transparent); }
 
 .thumb{ position:relative; aspect-ratio: 16/9; border-bottom: 1px solid var(--line); overflow:hidden; }
-.thumb img{ width:100%; height:100%; object-fit:cover; display:block; filter: grayscale(1) contrast(1.06) brightness(0.98); transition: filter .25s ease; }
-.card:hover .thumb img{ filter: grayscale(0.15) contrast(1.02) brightness(1.02); }
+.thumb img{ width:100%; height:100%; object-fit:cover; display:block; filter: grayscale(1) contrast(1.06) brightness(0.98); transform: scale(1); transition: filter .25s ease, transform .35s cubic-bezier(.2,.7,.2,1); }
+.card:hover .thumb img, .card:focus-visible .thumb img{ filter: grayscale(0.15) contrast(1.02) brightness(1.02); transform: scale(1.035); }
 .thumbShade{ position:absolute; inset:0; background: linear-gradient(180deg, rgba(0,0,0,.08), transparent 34%, rgba(0,0,0,.42)); pointer-events:none; }
 .best{ position:absolute; top: 10px; left: 10px; padding: 6px 10px; border: 1px solid var(--strokeHi); background: var(--bg); font-size: 11px; }
 .open{ position:absolute; right: 10px; bottom: 10px; padding: 6px 10px; border: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 78%, transparent); backdrop-filter: blur(6px); }
@@ -167,7 +169,6 @@ function offSpot(e: MouseEvent){
 
 @media (max-width: 1024px){
   .grid{ grid-template-columns: 1fr; }
-  .card.featured{ grid-column: span 1; }
   .top{ flex-direction:column; align-items:flex-start; }
   .tags{ justify-content:flex-start; }
 }

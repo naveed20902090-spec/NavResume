@@ -108,7 +108,7 @@ export const projects: Project[] = [
     tags: ['SHORT-FORM', 'CLIENT WORK', 'VERTICAL EDIT'],
     metaLine: 'CLIENT WORK • SHORT-FORM EXCERPT • VERTICAL',
     madeFor: 'Client project (short-form excerpt)',
-    appsUsed: [],
+    appsUsed: ['Adobe Premiere Pro', 'After Effects'],
     deliverables: ['Short-form video excerpt'],
     media: { src: 'https://i.ytimg.com/vi/dRpdkEgEcWM/hqdefault.jpg', alt: 'Frame from client short-form video excerpt' }
   },
