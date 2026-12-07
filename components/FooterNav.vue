@@ -13,19 +13,6 @@
       <button v-if="showBack" class="k link" @click="$emit('back')">( &lt; BACK )</button>
     </div>
 
-    <div class="mid" aria-label="Project index">
-      <div class="nums">
-        <button
-          v-for="i in total"
-          :key="i"
-          class="num k dim2"
-          :class="{ on: (i-1) === current }"
-          @click="$emit('jump', i-1)"
-          :aria-label="`Jump to ${i}`"
-        ><span class="paren">(</span><span class="n">{{ i }}</span><span class="paren">)</span></button>
-      </div>
-    </div>
-
     <div class="right">
       <button class="k link" @click="$emit('listing')">( -- VIEW LISTING )</button>
       <div class="k year">{{ year }} ©</div>
@@ -66,7 +53,6 @@ const themeLabel = computed(() => theme.value === 'dark' ? 'LIGHT' : 'DARK')
   padding-top: 8px;
   padding-bottom: 14px;
   margin-bottom: 12px;
-  border-bottom: 1px solid color-mix(in srgb, var(--fg) 10%, transparent);
 }
 .left{ justify-self:start; display:flex; gap: 14px; flex-wrap:wrap; min-width:0; }
 .mid{
