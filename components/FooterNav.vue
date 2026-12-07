@@ -76,6 +76,7 @@ const themeLabel = computed(() => theme.value === 'dark' ? 'LIGHT' : 'DARK')
 }
 
 .right{
+  grid-column:3;
   justify-self:end;
   display:flex;
   gap: 20px;
@@ -178,7 +179,7 @@ const themeLabel = computed(() => theme.value === 'dark' ? 'LIGHT' : 'DARK')
   .ftrTop{ row-gap: 8px; padding-top: 4px; padding-bottom: 10px; margin-bottom: 8px; }
   .left{ gap: 10px 14px; }
   .vol{ max-width:100%; }
-  .right{ justify-self:start; gap: 14px; }
+  .right{ grid-column:1; justify-self:start; gap: 14px; }
   .mid{ justify-self:start; }
   .nums{ gap: 10px; flex-wrap:wrap; }
 }
